@@ -25,4 +25,6 @@ cambiar(P, "'pt-BR': 'Português (Brasil)',", "'pt-BR': 'Português (Brasil)',\n
 # Se instala aparte de la app oficial, sin borrarla.
 cambiar("android/src-tauri/gen/android/app/build.gradle.kts",
         'getByName("debug") {', 'getByName("debug") {\n            applicationIdSuffix = ".es"')
-print("Español agregado")
+print("Español agregado") 
+cambiar("android/src-tauri/gen/android/app/src/main/java/com/ultron/phone/VoicePlugin.kt",
+        "if (sex == male) 1f", "if (sex == null || sex == male) 1f")
