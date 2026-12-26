@@ -1,0 +1,58 @@
+name: APK en español
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # Guarda la firma para poder actualizar sin desinstalar
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: firma-ultron
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rust para Android
+        run: rustup target add aarch64-linux-android
+
+      - name: NDK 27
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Agregar español
+        run: python3 android/espanol.py
+
+      - name: Pantalla (frontend)
+        working-directory: frontend
+        run: |
+          npx --yes npm@11.19.0 ci
+          npm run build:tauri
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x src-tauri/gen/android/gradlew
+          ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultron-apk
+          path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
