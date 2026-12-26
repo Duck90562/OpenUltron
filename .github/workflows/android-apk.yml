@@ -33,7 +33,7 @@ jobs:
       - name: Pantalla (frontend)
         working-directory: frontend
         run: |
-          npm ci
+          npx --yes npm@11.19.0 ci
           npm run build:tauri
 
       - name: Compilar APK
